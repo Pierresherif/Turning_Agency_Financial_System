@@ -1,0 +1,7 @@
+{
+  "name": "better-sqlite3",
+  "version": "0.0.0-stub",
+  "description": "Local stub. The app uses Node's built-in node:sqlite (server/sqlite-shim.ts) instead of the real better-sqlite3 native addon. This stub exists only so drizzle-orm's static `import Client from \"better-sqlite3\"` resolves — that import path is never actually invoked because the app always passes an already-constructed client into drizzle().",
+  "main": "index.js",
+  "types": "index.d.ts"
+}
