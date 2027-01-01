@@ -18,7 +18,7 @@ The system connects clients, projects, claims, collections, and expenses in one 
 
 React, TypeScript, Vite, Tailwind CSS, Node.js, Express, tRPC, Drizzle ORM, and SQLite.
 
-## Getting Started
+## Local Development
 
 Requirements: Node.js 22.5 or later and pnpm.
 
@@ -28,7 +28,7 @@ pnpm install
 pnpm dev
 ```
 
-Open <http://localhost:3000>. Local development uses SQLite and can run with demo data. See [`AUTO_START.md`](turning-agency-financial-system-final/AUTO_START.md) for launcher instructions and [`turning-agency-financial-system-final/.env.example`](turning-agency-financial-system-final/.env.example) for configuration options.
+The development server runs locally and uses SQLite with optional demo data. See [`AUTO_START.md`](turning-agency-financial-system-final/AUTO_START.md) for launcher instructions and [`turning-agency-financial-system-final/.env.example`](turning-agency-financial-system-final/.env.example) for configuration options.
 
 ## Quality Checks
 
