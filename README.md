@@ -1,185 +1,188 @@
-# Turning Agency — Financial Management System
+# Turning Agency - Financial Management System
 
-## 🚀 عايز تشغّل البرنامج؟ (Quick Start)
+## Quick Start
 
-**ملهاش علاقة بمعرفة برمجة خالص — ٣ خطوات بس:**
+**No programming knowledge is required - just three steps:**
 
-1. **نزّل Node.js** (مرة واحدة بس في حياة الجهاز) من: **https://nodejs.org/en/download** — اختار "Windows Installer (.msi)"، افتح الملف ودوس Next لحد ما يخلص.
-2. من فوق في الصفحة دي، دوس **Code (الزرار الأخضر) → Download ZIP**، وفك الضغط.
-3. جوه المجلد اللي طلع، اعمل **دبل كليك على `start-app.bat`** (ويندوز) أو `start-app.command` (ماك). سيب الشاشة السودا اللي بتفتح مقفولاش، والمتصفح هيفتح لوحده على البرنامج.
+1. Download Node.js once on the device from <https://nodejs.org/en/download>. Select the **Windows Installer (.msi)**, open the file, and follow the installation steps.
+2. At the top of this page, select **Code** (the green button), then **Download ZIP**, and extract the downloaded archive.
+3. Inside the extracted folder, double-click `start-app.bat` on Windows, `start-app.command` on macOS, or `start-app.sh` on Linux. Keep the terminal window open; the system will open automatically in your browser.
 
-كده وخلاص. تفاصيل أكتر تحت.
-
----
-
-نظام إدارة مالي داخلي لشركة Turning Agency، متبني على أساس السلسلة:
-
-```
-العميل  →  المشروع  →  المطالبة  →  التحصيل
-                 ↘  المصروفات  ↘  التقارير والأرباح
-```
-
-كل الأرقام اللي بتظهر في النظام محسوبة من المعاملات المخزّنة في قاعدة البيانات — مفيش أي رقم مكتوب في الكود.
+More details are provided below.
 
 ---
 
-## ١. التشغيل
+Turning Agency is an internal financial management system built around this workflow:
 
-مطلوب **Node.js 22.5 أو أحدث** بس. مش محتاج تنصّب MySQL ولا أي سيرفر قواعد بيانات — وكمان مش محتاج أي أدوات بناء (Build Tools/Visual Studio/Python)، لأن قاعدة البيانات بتستخدم `node:sqlite` المدمجة جوه Node نفسه، مفيش أي مكتبة native تحتاج تتصمّم لجهازك.
+```text
+Client -> Project -> Claim -> Collection
+          \-> Expenses -> Reports and Profit
+```
+
+All values displayed in the system are calculated from transactions stored in the database. No financial values are hard-coded in the application.
+
+---
+
+## 1. Installation and Running
+
+Only Node.js 22.5 or later is required. There is no need to install MySQL or any additional database server or build tools (Visual Studio or Python). The system uses the built-in `node:sqlite` database included with Node.js, so no native library needs to be compiled.
 
 ```bash
-pnpm install     # أول مرة بس
+pnpm install     # First run only
 pnpm dev
 ```
 
-بعدها افتح: <http://localhost:3000>
+Then open <http://localhost:3000>.
 
-أو دبل-كليك على:
-- `start-app.bat` على Windows
-- `start-app.command` على macOS
-- `start-app.sh` على Linux
+Or double-click:
 
-### أوامر إضافية
+- `start-app.bat` on Windows
+- `start-app.command` on macOS
+- `start-app.sh` on Linux
 
-| الأمر | الوظيفة |
+### Additional Commands
+
+| Command | Description |
 |---|---|
-| `pnpm dev` | تشغيل وضع التطوير (hot reload) |
-| `pnpm build` | بناء نسخة الإنتاج |
-| `pnpm start` | تشغيل نسخة الإنتاج |
-| `pnpm test` | تشغيل الاختبارات |
-| `pnpm check` | فحص أنواع TypeScript |
+| `pnpm dev` | Run in development mode with hot reload |
+| `pnpm build` | Build the production version |
+| `pnpm start` | Run the production build |
+| `pnpm test` | Run tests |
+| `pnpm check` | Check TypeScript types |
 
 ---
 
-## ٢. قاعدة البيانات والحفظ
+## 2. Database and Data Storage
 
-- كل البيانات بتتخزن في ملف **SQLite** واحد: `data/turning-agency.db`
-- الجداول بتتعمل أوتوماتيك أول تشغيل — مش محتاج migrations ولا إعدادات.
-- **أي حاجة بتتسجل بتفضل موجودة بعد الـ refresh وبعد ما تقفل البرنامج وتفتحه تاني.**
-- للنسخ الاحتياطي: انسخ مجلد `data/` كله.
-- لتغيير المكان: عدّل `DATABASE_FILE` في ملف `.env`.
+- All data is stored in a single SQLite file: `data/turning-agency.db`
+- Database tables are created automatically on the first run. No migrations or manual database setup are required.
+- Data remains available after refreshing the page and after closing and reopening the application.
+- For backup, copy the entire `data/` folder.
+- To change the database location, update `DATABASE_FILE` in `.env`.
 
-### البيانات التجريبية
+### Demo Data
 
-أول تشغيل بيتعمل عملاء ومشاريع ومطالبات تجريبية عشان الشاشات ما تبقاش فاضية.
+The first run adds demo clients, projects, and claims so that the screens are not empty.
 
-- لو عايز تبدأ فاضي تمامًا: حط `SEED_DEMO=false` في `.env` قبل أول تشغيل.
-- لو عايز تمسح البيانات بعد ما بدأت: **Settings → Data → Clear transactional data** (بيمسح العملاء والمشاريع والمطالبات والتحصيلات والمصروفات وسجلات صرف المرتبات، وبيحافظ على الموظفين وحساباتهم وكل البيانات الأساسية وسجل التدقيق).
-
----
-
-## ٣. تسجيل الدخول
-
-أول ما تفتح البرنامج هتلاقي **شاشة تسجيل دخول حقيقية**:
-
-- أول تشغيل، هتلاقي حساب واحد بس اسمه **"Finance Manager"** بدور Admin — دوس عليه واختار **"Continue as..."** (من غير باسورد، عشان متتقفلش بره النظام من الأول).
-- من هناك تقدر تدّي باسورد لنفسك من **Settings → Users & roles → Set password**.
-- أي موظف تدّيله صلاحية من شاشة **Employees → Grant access**، بتحدّدله باسورد وقتها، وهيظهر في شاشة تسجيل الدخول باسمه، ويدخل بيه.
-- كل دور بيشوف بس الشاشات المسموح له بيها — والحماية دي **شغالة فعليًا على مستوى السيرفر**، مش بس مخفية في الواجهة، يعني حتى لو حد حاول يوصل لبيانات مش مسموح له بيها، السيرفر هيرفض الطلب.
-- في زرار **Log out** في الشريط الجانبي وفوق الصفحة.
-
-لو ملّيت `VITE_APP_ID` و`OAUTH_SERVER_URL` في `.env`، النظام بيتحول لاستخدام تسجيل الدخول الحقيقي بتاع المنصّة بدل الشاشة المحلية دي.
+- To start with an empty database, set `SEED_DEMO=false` in `.env` before the first run.
+- To remove the demo or existing transactional data later, open **Settings -> Data -> Clear transactional data**. This removes clients, projects, claims, collections, expenses, and salary payment records while preserving employees, accounts, core configuration, and the audit log.
 
 ---
 
-## ٤. الموديولات
+## 3. Login
 
-| الشاشة | اللي بتعمله |
+The application opens with a real login screen:
+
+- On the first run, a single account named **Finance Manager** with the Admin role is available. Select it and choose **Continue as...**. A password is not required initially so the system is not locked during setup.
+- You can then set a password for the account from **Settings -> Users & roles -> Set password**.
+- For an employee to receive system access, open **Employees -> Grant access**, select a role, and set a password. The employee will then appear on the login screen.
+- Each role can access only the screens permitted by the role. This protection is enforced by the server, not only hidden in the interface. Unauthorised requests are rejected by the server.
+- Use **Log out** in the sidebar or page header to end the session.
+
+If `VITE_APP_ID` and `OAUTH_SERVER_URL` are configured in `.env`, the system switches to platform-based login instead of the local login screen.
+
+---
+
+## 4. Modules
+
+| Screen | Description |
 |---|---|
-| **Overview** | مؤشرات الإدارة: الإيرادات، المحصّل، المستحق، صافي الربح، اتجاه ٦ شهور، حالة المشاريع، أعمار الديون |
-| **Clients** | كود ثابت لكل عميل، بيانات كاملة (عربي/إنجليزي، ضريبي، شروط الدفع، حد الائتمان، مدير الحساب)، ملف العميل بمشاريعه ومطالباته |
-| **Projects** | مرتبط بعميل وخدمة، القسم بيتاخد أوتوماتيك من الخدمة، القيمة والحالة ونسبة الإنجاز والربحية |
-| **Claims** | مطالبات متعددة للمشروع الواحد، ضريبة القيمة المضافة تتحسب تلقائيًا، دورة: Draft → Submitted → Approved → Partially Paid → Paid |
-| **Collections** | تحصيلات غير محدودة للمطالبة الواحدة، مع طريقة الدفع والمرجع، والرصيد المتبقي بيتحدّث لحظيًا |
-| **Expenses** | مصروفات مرتبطة بمشروع (تدخل في الربحية) أو مصروفات تشغيلية عامة، مع حالة مدفوع/غير مدفوع |
-| **Employees** | ملف كامل لكل موظف (المنصب، القسم، الراتب الأساسي، بيانات الاتصال)، وتسجيل صرف الراتب الشهري (بونص وخصومات) — كل صرفية بتتحول أوتوماتيك لمصروف "Salaries" فتدخل في الأرباح والخسائر من غير ما تسجلها مرتين |
-| **Reports** | تحليل الإيرادات (خدمة/عميل/قسم) — بفلترة زمنية (شهر/٣ شهور/٦ شهور/سنة/الكل)، أعمار الديون، ربحية المشاريع، قائمة الأرباح والخسائر بفلترة زمنية أيضًا، التدفق النقدي والمتوقع |
-| **Settings** | البيانات الأساسية، كتالوج الخدمات، **إعدادات التنبيهات** (قبل كام يوم من الاستحقاق)، المستخدمين والصلاحيات، سجل التدقيق، إدارة البيانات |
+| **Overview** | Management indicators: revenue, collections, outstanding balances, net profit, six-month trends, project status, and ageing reports |
+| **Clients** | Fixed client codes and complete details: Arabic/English names, tax information, payment terms, credit limits, account managers, and client project and claim history |
+| **Projects** | Linked to a client and service. The department is selected automatically from the service. Includes value, status, completion percentage, and profitability |
+| **Claims** | Multiple claims can belong to a project. VAT is calculated automatically. Lifecycle: Draft -> Submitted -> Approved -> Partially Paid -> Paid |
+| **Collections** | Unlimited collections can be recorded against a claim, including payment method and reference. The remaining balance updates immediately |
+| **Expenses** | Project-related expenses contribute to profitability, while general operating expenses are also supported. Includes paid and unpaid status |
+| **Employees** | Complete employee profiles: position, department, base salary, and contact information. Monthly salary payments support bonuses and deductions. Payments are automatically recorded as **Salaries** expenses and appear in profit-and-loss reports without duplicate entry |
+| **Reports** | Revenue analysis by service, client, and department; period filtering by month, three months, six months, year, or all time; ageing reports; project profitability; profit-and-loss statements; and actual and projected cash flow |
+| **Settings** | Core configuration, service catalogue, notification settings, users and permissions, audit logs, and data management |
 
-### كشف حساب العميل (Client Statement)
+### Client Statement
 
-من شاشة **Clients**، دوس على أيقونة الساعة جنب أي عميل عشان تفتح كشف حساب كامل:
+From **Clients**, select the clock icon beside a client to open the complete client statement:
 
-- كل فاتورة (مطالبة) وكل دفعة، مرتبين بالتاريخ، مع **رصيد متراكم بعد كل حركة** — زي كشف حساب بنكي بالظبط.
-- أربع أرقام فوق: الرصيد الافتتاحي، المطالب به في الفترة، المحصّل في الفترة، والرصيد الختامي (المتبقي).
-- "أقرب دفعة مستحقة" — تاريخها وقيمتها.
-- اختيار الفترة: شهر / ٣ شهور / ٦ شهور / سنة / الكل.
-- تصدير CSV.
+- Each invoice (claim) and payment is ordered by date with a running balance after every transaction, similar to a bank statement.
+- Four summary values: opening balance, invoiced during the period, collected during the period, and closing balance.
+- **Next payment due**, including date and amount.
+- Period selection: month, three months, six months, year, or all time.
+- CSV export.
 
-### الموظفين والمرتبات (Employees)
+### Employees and Salaries
 
-شاشة **Employees** مبنية بنفس فكرة شاشة العملاء بالظبط، بس للموظفين:
+The **Employees** screen follows the same overall structure as the client screen:
 
-- ملف كامل لكل موظف: الاسم (عربي/إنجليزي)، المنصب، القسم، البريد والتليفون، الرقم القومي، تاريخ التعيين، الراتب الأساسي، طريقة الدفع، رقم الحساب البنكي.
-- زرار "صرف راتب" لكل موظف — تحدد الشهر، وتقدر تضيف بونص أو خصومات، والنظام يحسبلك صافي الراتب أوتوماتيك.
-- **رفع صورة الإيصال / كشف المرتب إجباري** — مينفعش تسجّل صرفية من غير ما ترفع صورة (بحد أقصى ٥ ميجا)، والسيرفر بيرفض الطلب لو مفيش صورة أو لو الملف مش صورة. لعرض الصورة بعد كده: **Employees ← View ← Payment history ← زرار Receipt**، أو **أيقونة الساعة (Statement) ← عمود Receipt ← View**. الصورة بتفتح في نافذة جوه البرنامج وفيها زرار تحميل.
-- النظام **بيمنعك تصرف نفس الشهر مرتين** لنفس الموظف بالغلط.
-- كل صرفية بتتسجل كمصروف "Salaries" تلقائيًا، فبتدخل في تقرير الأرباح والخسائر من غير ما تكتبها بنفسك مرتين.
-- كشف حساب مرتبات كامل لكل موظف (زي كشف حساب العميل بالظبط) بفلترة زمنية، يوريك كل صرفية وإجمالي المدفوع ومتوسطه الشهري.
-- ممكن تحط الموظف "On leave" أو "Terminated" (وبيتسجل تاريخ ترك الخدمة أوتوماتيك) بدل ما تمسحه، والسجل التاريخي بتاعه فاضل موجود.
+- Complete employee profiles: Arabic/English name, position, department, email, phone number, national ID, joining date, base salary, payment method, and bank account number.
+- A **Pay Salary** action for each employee. Select the month and optionally add bonuses or deductions; the system calculates the net salary automatically.
+- **Uploading a receipt or salary statement is mandatory**. A payment cannot be recorded without an image. The maximum file size is 5 MB, and the server rejects missing files or non-image uploads.
+- After recording a payment, open the image from **Employees -> View -> Payment history -> Receipt**, or from the clock icon (**Statement**) -> **Receipt** column -> **View**. The receipt opens in an in-app window with a download option.
+- The system prevents duplicate salary payments for the same employee and month.
+- Each payment is automatically recorded as a **Salaries** expense and included in the profit-and-loss report.
+- Each employee has a complete salary statement with period filtering, individual payments, total paid, and monthly average.
+- Employees can be marked **On leave** or **Terminated**. Termination date is recorded automatically instead of deleting the employee history.
 
-### صلاحيات الموظفين (Grant Access)
+### Granting Employee Access
 
-جنب كل موظف في شاشة **Employees** هتلاقي عمود "Access":
+The **Access** column in **Employees** provides account management for each employee:
 
-- لو الموظف مالوش صلاحية، هتلاقي زرار **"Grant"** — دوس عليه، اختار الدور (Admin / Finance / Account Manager / Sales / Management / User)، وحدّد له باسورد يدخل بيه.
-- لو عنده صلاحية بالفعل، هيظهرلك الدور بتاعه + زرار تعديل الدور أو تغيير الباسورد + زرار سحب الصلاحية.
-- الدور بيتحكم فعليًا في الشاشات اللي هيقدر يوصلها — والحماية دي شغالة على مستوى السيرفر نفسه، مش مجرد إخفاء في الواجهة:
-  - **Admin**: كل حاجة.
-  - **Finance**: كل حاجة ما عدا Settings.
-  - **Account Manager**: Overview + Clients + Projects + Claims + Reports.
-  - **Sales / Management**: Overview + Clients + Projects + Reports (من غير أرقام مالية حساسة).
-  - **User**: Overview بس.
-- مفيش حد غير الـ **Admin** يقدر يدّي حد تاني (أو نفسه) دور Admin — حتى لو كان عنده صلاحية Finance وقادر يدخل شاشة الموظفين.
+- If an employee has no access, select **Grant**, choose a role (**Admin / Finance / Account Manager / Sales / Management / User**), and set a password.
+- If access already exists, the employee's role is shown with actions to change the role, change the password, or revoke access.
+- Roles control the screens available to the employee, with enforcement at the server level:
+  - **Admin:** Full access
+  - **Finance:** All modules except Settings
+  - **Account Manager:** Overview, Clients, Projects, Claims, and Reports
+  - **Sales / Management:** Overview, Clients, Projects, and Reports, without sensitive financial figures
+  - **User:** Overview only
+- Only an **Admin** can grant the Admin role to another account or to themselves. A Finance user with access to Employees cannot assign themselves or anyone else the Admin role.
 
-تقدر كمان تشوف وتدير كل الحسابات من **Settings → Users & roles**:
-- **Reset password / Set password**: تحدد باسورد جديد لأي حساب.
-- **Remove password**: تشيل الباسورد خالص، فالحساب يدخل من غير باسورد (زي الأدمن الافتراضي أول مرة).
+All accounts can also be viewed and managed from **Settings -> Users & roles**:
 
-### النثريات والمصروفات العامة
+- **Reset password / Set password:** Set a new password for any account.
+- **Remove password:** Remove password protection so the account can sign in without a password, as with the default admin account on the first run.
 
-فئة **"Petty cash / Sundries"** جاهزة في قائمة فئات المصروفات (شاشة Expenses) — سجّل أي نثرية بسعرها وتاريخها زي أي مصروف عادي، وهتدخل تلقائيًا في حساب الأرباح والخسائر.
+### Petty Cash and Sundry Expenses
 
-### قائمة الأرباح والخسائر (هل الشركة كسبانة ولا خسرانة؟)
+The **Petty cash / Sundries** expense category is available in the Expenses category list. Register petty-cash items with an amount and date like any other expense; they are included automatically in the profit-and-loss calculation.
 
-تبويب **P&L** في Reports بيوريك: الإيرادات، المصروفات المباشرة، إجمالي الربح، المصروفات التشغيلية (بما فيها النثريات)، **وصافي الربح أو الخسارة** لأي فترة تختارها — رقم واحد واضح يقولك بتكسب قد إيه أو بتخسر قد إيه.
+### Profit and Loss
 
-### تنبيهات الدفع
+The **P&L** tab in Reports shows revenue, direct expenses, gross profit, operating expenses (including petty cash and sundries), and net profit or loss for the selected period. It provides one clear figure for the company's profit or loss.
 
-من **Settings → Notifications** تقدر تحدد "نبهني قبل الاستحقاق بكام يوم" (افتراضي ٧ أيام). النظام بيولّد تنبيهات أوتوماتيك لما ميعاد دفع أي عميل يقرب أو يتأخر، وتظهر في أيقونة الجرس فوق.
+### Payment Notifications
 
----
-
-## ٥. الأتمتة المبنية في النظام
-
-- المطالبة بتتحول لـ **Partially Paid** أو **Paid** لوحدها حسب التحصيلات المرتبطة بيها.
-- المطالبة بتتحول لـ **Overdue** أوتوماتيك لما ميعاد الاستحقاق يعدّي والرصيد لسه مفتوح.
-- إشعارات للمطالبات المستنية موافقة، والمستحقة خلال ٧ أيام، والمتأخرة (أيقونة الجرس فوق).
-- التنبيهات بتتحدّث عند التشغيل وكل ٣٠ دقيقة.
-- مفيش حذف نهائي لأي سجل مالي — في **Void/Archive** مع تسجيل السبب في سجل التدقيق.
-- كل إنشاء/تعديل/موافقة/إلغاء بيتسجل في **Audit Log** باسم المستخدم والوقت.
+In **Settings -> Notifications**, set how many days before due dates the system should notify you. The default is seven days. The system creates automatic alerts for upcoming or overdue client payments and displays them through the bell icon in the header.
 
 ---
 
-## ٦. تركيب المشروع
+## 5. Built-in Automation
 
-```
-drizzle/schema.ts      تعريف الجداول (SQLite / Drizzle ORM)
-server/database.ts     فتح قاعدة البيانات + إنشاء الجداول أوتوماتيك
-server/db.ts           كل الاستعلامات والحسابات المالية
-server/seed.ts         البيانات الأساسية + البيانات التجريبية
-server/routers.ts      واجهة الـ API (tRPC)
-client/src/pages/      الشاشات (Home + modules)
-client/src/lib/format  التنسيق والتصدير CSV
-data/                  ملف قاعدة البيانات (نسخ احتياطي من هنا)
+- Claims automatically become **Partially Paid** or **Paid** based on their linked collections.
+- Claims automatically become **Overdue** after the due date if a balance remains.
+- Notifications are generated for claims awaiting approval, claims due within seven days, and overdue claims. They appear through the bell icon in the header.
+- Notifications are refreshed at startup and every 30 minutes.
+- Financial records are never permanently deleted. Use **Void/Archive**, with the reason recorded in the audit log.
+- Every creation, modification, approval, and cancellation is recorded in the **Audit Log** with the user and timestamp.
+
+---
+
+## 6. Project Structure
+
+```text
+drizzle/schema.ts      SQLite table definitions (Drizzle ORM)
+server/database.ts     Database connection and automatic table creation
+server/db.ts           Database queries and financial calculations
+server/seed.ts         Core and demo data
+server/routers.ts      tRPC API
+client/src/pages/      Application screens (Overview and modules)
+client/src/lib/format  Formatting and CSV export
+data/                  SQLite database file (back up this folder)
 ```
 
 ---
 
-## ٧. العملة
+## 7. Currency
 
-العملة الافتراضية **EGP**. لتغييرها ضيف في `.env`:
+The default currency is **EGP**. To change it, add the following to `.env`:
 
-```
+```text
 VITE_CURRENCY=USD
 ```
